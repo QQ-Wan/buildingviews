@@ -90,7 +90,7 @@ async function quit(){
 function start(){
   if (innerWidth < 900 && !TEST){ screenMsg(`<p>${esc(T.noComputer)}</p>`, []); return; }
   if (!TEST && (!PID || PID.indexOf("%") >= 0 || /SURVEY_CODE|\{/i.test(PID))){ screenMsg(`<p>${esc(T.badLink)}</p>`, []); return; }
-  screenMsg(`<h1>Compare street photos</h1><p>${nl(T.welcome(POOL === "sona"))}</p>`, [{label: "Continue", go: () => consent(0)}]);
+  screenMsg(`<p>${nl(T.welcome(POOL === "sona"))}</p>`, [{label: "Continue", go: () => consent(0)}]);
 }
 function consent(i){
   const pages = T.consent(POOL === "sona"), last = i === pages.length - 1, btns = [];
