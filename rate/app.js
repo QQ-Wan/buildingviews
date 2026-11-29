@@ -97,7 +97,7 @@ function consent(i){
   if (i > 0) btns.push({label: "Back", ghost: true, go: () => consent(i - 1)});
   if (last){ btns.push({label: "I agree", go: agreed}); btns.push({label: "I do not agree", ghost: true, go: () => screenMsg(`<p>${nl(T.declined(POOL === "sona"))}</p>`, [])}); }
   else btns.push({label: "Next", go: () => consent(i + 1)});
-  screenMsg(`<h1>${esc(T.consentTitle(i + 1))}</h1><div class="consent">${pages[i].replace(/\n/g, "<br>")}</div>`, btns, true);
+  screenMsg(`<h1>${esc(T.consentTitle(i + 1))}</h1><div class="consent">${pages[i].split("\n\n").map(par => `<p>${par.replace(/\n/g, "<br>")}</p>`).join("")}</div>`, btns, true);
 }
 async function agreed(){
   agreedAt = Date.now(); D.agreed = new Date().toISOString(); ev("agreed");

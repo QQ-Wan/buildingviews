@@ -109,7 +109,7 @@ function consent(i){
   if (i > 0) btns.push({label: "Back", ghost: true, go: () => consent(i - 1)});
   if (last){ btns.push({label: "I agree", go: agreed}); btns.push({label: "I do not agree", ghost: true, go: () => screenMsg(`<p>${nl(T.declined(POOL === "sona"))}</p>`, [])}); }
   else btns.push({label: "Next", go: () => consent(i + 1)});
-  screenMsg(`<h1>${esc(T.consentTitle(i + 1))}</h1><div class="consent">${pages[i].replace(/\n/g, "<br>")}</div>`, btns, true);
+  screenMsg(`<h1>${esc(T.consentTitle(i + 1))}</h1><div class="consent">${pages[i].split("\n\n").map(par => `<p>${par.replace(/\n/g, "<br>")}</p>`).join("")}</div>`, btns, true);
 }
 async function agreed(){
   agreedAt = Date.now(); D.agreed = new Date().toISOString(); ev("agreed");
@@ -137,10 +137,10 @@ async function agreed(){
 function instructions(){
   screenMsg(`<h1>How it works</h1>
     <ol class="steps">
-      <li>You see two photos of <b>the same building</b>, taken from two different places.</li>
-      <li>A small map appears. It shows the building from above. You are standing at <span class="c1"><b>Photo 1</b></span>, at the bottom, looking up at the building.</li>
-      <li>Click on the circle to show where <span class="c2"><b>Photo 2</b></span> was taken. Left and right are the same as in Photo 1.</li>
-      <li>Say whether the building showed you where Photo 2 was taken, then <b>click the building</b> in both photos.</li>
+      <li><span>You see two photos of <b>the same building</b>, taken from two different places.</span></li>
+      <li><span>A small map appears. It shows the building from above. You are standing at <b class="c1">Photo 1</b>, at the bottom, looking up at the building.</span></li>
+      <li><span>Click on the circle to show where <b class="c2">Photo 2</b> was taken. Left and right are the same as in Photo 1.</span></li>
+      <li><span>Say whether the building showed you where Photo 2 was taken. Then click <b>that one building</b>: once in Photo 1, then once in Photo 2.</span></li>
     </ol>
     <p class="note">Only the direction around the building counts, not the distance. Practise as often as you like; after each practice you see the right answer.</p>`,
     [{label: "Go full screen and practise", go: () => { goFull(); inTask = true; practiceNext(); }}]);
@@ -153,16 +153,23 @@ function cone(p, color){
   const ang = Math.atan2(C.x - p.x, -(C.y - p.y)), h = 24 * Math.PI / 180, L = 64;
   return `<path d="M${p.x},${p.y} L${p.x + L * Math.sin(ang - h)},${p.y - L * Math.cos(ang - h)} A${L},${L} 0 0 1 ${p.x + L * Math.sin(ang + h)},${p.y - L * Math.cos(ang + h)} Z" fill="${color}"/>`;
 }
-const camDot = (p, fill, label, dy) => `<circle cx="${p.x}" cy="${p.y}" r="13" fill="${fill}" stroke="var(--ground)" stroke-width="3"/><text x="${p.x}" y="${p.y + dy}" text-anchor="middle" style="fill:${fill};font-weight:700">${label}</text>`;
+// a label sits outside the circle, beside its dot: to the right of dots on the right half, to the left on the left
+// half, below or above dots near the bottom or top; 'nudge' moves a second label further out when two dots are close
+function camDot(p, fill, label, nudge = 0){
+  const dx = p.x - C.x, dy = p.y - C.y, side = Math.abs(dx) > 30;
+  const tx = side ? p.x + Math.sign(dx) * (20 + nudge) : p.x, ty = side ? p.y + 5 : p.y + Math.sign(dy || 1) * (32 + nudge);
+  return `<circle cx="${p.x}" cy="${p.y}" r="13" fill="${fill}" stroke="var(--ground)" stroke-width="3"/><text x="${tx}" y="${ty}" text-anchor="${side ? (dx > 0 ? "start" : "end") : "middle"}" style="fill:${fill};font-weight:700">${label}</text>`;
+}
+const near = (a, b) => a && b && Math.hypot(a.x - b.x, a.y - b.y) < 60;
 function mapSVG(mine = null, truth = null, interactive = false){
-  const P1 = pos(0), m = mine !== null ? pos(mine) : null, t = truth !== null ? pos(truth) : null, lbl = p => (p.y > C.y + 40 ? 34 : -22);
+  const P1 = pos(0), m = mine !== null ? pos(mine) : null, t = truth !== null ? pos(truth) : null;
   return `<svg class="tri" id="tri" viewBox="0 0 ${W} ${H}" ${interactive ? 'tabindex="0" role="slider" aria-label="Where Photo 2 was taken"' : 'role="img" aria-label="Answer map"'}>
     <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="12" fill="var(--ground)" stroke="var(--line)"/>
     <circle cx="${C.x}" cy="${C.y}" r="${R}" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-dasharray="6 7" opacity=".7"/>
     ${cone(P1, "var(--cone1)")}${m && !t ? cone(m, "var(--cone2)") : ""}${t ? cone(t, "var(--coneok)") : ""}
     <rect x="${C.x - 17}" y="${C.y - 17}" width="34" height="34" rx="4" fill="var(--bldg)"/>
     <text x="${C.x}" y="${C.y + 40}" text-anchor="middle" style="fill:var(--muted)">the building</text>
-    ${camDot(P1, "var(--p1)", "Photo 1", 34)}${t ? camDot(t, "var(--ok)", "right answer", lbl(t)) : ""}${m ? camDot(m, "var(--p2)", t ? "your answer" : "Photo 2", lbl(m)) : ""}</svg>`;
+    ${camDot(P1, "var(--p1)", "Photo 1")}${t ? camDot(t, "var(--ok)", "right answer", near(t, P1) ? 22 : 0) : ""}${m ? camDot(m, "var(--p2)", t ? "your answer" : "Photo 2", (near(m, P1) || near(m, t)) ? 44 : 0) : ""}</svg>`;
 }
 const markHTML = (c, n) => c ? `<span class="mark m${n}" style="left:${100 * c[0]}%;top:${100 * c[1]}%"></span>` : "";
 function photosHTML(t, cl, show, click){
@@ -210,8 +217,9 @@ function runTrial(t, phase, done){
   function clicks(){
     answer.classList.add("hide");
     const pr = document.getElementById("prompt");
-    const say = () => { pr.innerHTML = cl[0] === null ? `<p class="q">Click the building that is in both photos: first in <span class="c1">Photo 1</span>.</p>`
-      : `<p class="q">Now click the same building in <span class="c2">Photo 2</span>.</p>`; };
+    const say = () => { pr.innerHTML = cl[0] === null
+        ? `<p class="q">Click the <u>one</u> building that is in both photos. First click it once in <span class="c1">Photo 1</span>.</p><p class="note">Clicking again moves your mark.</p>`
+        : `<p class="q">Now click the same building once in <span class="c2">Photo 2</span>.</p><p class="note">Clicking again moves your mark.</p>`; };
     const pics = () => { const old = document.getElementById("pics"); old.outerHTML = photosHTML(t, cl, false, true); document.getElementById("pics").onclick = onClick; };
     function onClick(e){
       const ph = e.target.closest(".photo"); if (!ph) return;
