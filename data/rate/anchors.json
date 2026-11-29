@@ -1,0 +1,37 @@
+{
+ "salience": {
+  "high": [
+   "NL1__nl0772100000354503__view13",
+   "NL3__nl0606100000023764__view30",
+   "belgium__be_FL3753211__view05",
+   "france__fr_BATIMENT0000002478028983__view07"
+  ],
+  "low": [
+   "france__fr_BATIMENT0000000289273015__view01",
+   "nrw__de_DENW37AL1000KKB3__view02",
+   "NL5__nl0153100000291734__view01",
+   "belgium__be_FA1E4FB7B926A5B314005E68__view03"
+  ],
+  "note": "picked by eye 2026-11-28 from the 10 highest and 10 lowest salience scores (clean photos)"
+ },
+ "clutter": {
+  "low": [
+   "NL4__nl0599100000623423__view03",
+   "NL3__nl0363100012126867__view23"
+  ],
+  "high": [
+   "NL5__nl0772100000278710__view03",
+   "NL2__nl0772100001019300__view03"
+  ]
+ },
+ "shape": {
+  "low": [
+   "NL2__nl0014100010982651__view16",
+   "NL2__nl0599100000701967__view21"
+  ],
+  "high": [
+   "austria__at_WG5324602__view12",
+   "NL5__nl0153100000293095__view06"
+  ]
+ }
+}

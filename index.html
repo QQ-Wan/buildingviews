@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building Views Study</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f2f4f3;--fg:#17201d;--muted:#56625e;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#111614;--fg:#e8edeb;--muted:#9eaba6;color-scheme:dark}}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:18px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:0 max(16px,env(safe-area-inset-left,0px))}
+p{max-width:36rem;text-align:center}
+</style>
+</head>
+<body>
+<p id="m">Loading the study…</p>
+<script>
+// One link for both tasks (user, 2026-11-28). The receiver says which task this person does (action=assign); the
+// person is then sent to point/ or rate/ with the same link parameters. If the receiver cannot be reached, the
+// share of each task follows the number of lists (336 pointing : 144 rating). Test links may force a task: &app=rate.
+"use strict";
+const RECEIVER = "https://script.google.com/macros/s/AKfycbxsq3tRpkAeGxzJxer-N-x7nsEFb2oDvs5yz3SQfjqQzQ2bPw3hfJd5shr8ZTVQqxg5/exec";
+const q = new URLSearchParams(location.search);
+const server = q.get("server") || RECEIVER, pool = q.has("sona") ? "sona" : "prolific";
+const pid = (pool === "sona" ? q.get("sona") : q.get("PROLIFIC_PID")) || "";
+const go = app => { location.replace((app === "rate" ? "rate/" : "point/") + location.search); };
+if (q.get("test") === "1" && (q.get("app") === "point" || q.get("app") === "rate")) go(q.get("app"));
+else {
+  const fallback = () => go(Math.random() < 144 / 480 ? "rate" : "point");
+  const timer = setTimeout(fallback, 15000);
+  fetch(`${server}?action=assign&pool=${pool}&pid=${encodeURIComponent(pid)}${q.get("test") === "1" ? "&test=1" : ""}`)
+    .then(r => r.json()).then(r => { clearTimeout(timer); (r.app === "point" || r.app === "rate") ? go(r.app) : fallback(); })
+    .catch(() => { clearTimeout(timer); fallback(); });
+}
+</script>
+</body>
+</html>

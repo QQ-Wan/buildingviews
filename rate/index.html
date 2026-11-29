@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare Street Photos</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Full-screen comparison: the question on top, two photos side by side filling most of the screen, feedback below. */
+:root{
+  --bg:#f2f4f3; --fg:#17201d; --muted:#56625e; --line:#cdd4d1; --card:#ffffff; --accent:#1e63d6; --ok:#1f8a4c; --warn:#b3541e; --mark:#ffd21f;
+  --sans:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{--bg:#111614; --fg:#e8edeb; --muted:#9eaba6; --line:#33403b; --card:#19201e; --accent:#5b93f0; --ok:#4cc27e; --warn:#e8935f; color-scheme:dark}}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:clamp(15px,1.15vw,20px);line-height:1.45;display:flex;flex-direction:column;overflow:hidden}
+#app{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px max(16px,env(safe-area-inset-left,0px))}
+.msg{margin:auto;max-width:56rem;display:grid;gap:16px;justify-items:center;text-align:center;padding-block:16px}
+.msg.left{text-align:left;justify-items:start}
+.scroll{overflow:auto;max-height:100%}
+h1{font-size:1.5em;margin:0;text-wrap:balance}
+p{margin:0}
+.note{color:var(--muted)}
+.eyebrow{font-size:.75em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.btn{font:inherit;font-weight:700;border-radius:10px;padding:.6em 1.4em;border:2px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--fg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.ph{position:relative;width:100%;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;user-select:none}
+.arrow{position:absolute;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid var(--mark);transform:translate(-50%,-100%);filter:drop-shadow(0 0 2px rgba(0,0,0,.9))}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+.ex{display:grid;gap:6px}.lab{font-size:.85em;color:var(--muted)}
+.cmp{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+.head{text-align:center;display:grid;gap:2px}
+.two.big{align-items:center;min-height:0}
+.pick{display:grid;gap:6px;padding:4px;border:4px solid transparent;border-radius:12px;background:none;cursor:pointer;color:inherit;font:inherit;justify-items:center;min-width:0}
+.pick:hover{border-color:var(--line)}
+.pick.chosen{border-color:var(--accent)} .pick.right{border-color:var(--ok)}
+.pick span{font-size:.85em;color:var(--muted)}
+.fbrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;min-height:2.6em}
+.fbk{margin:0;font-weight:700;color:var(--ok);max-width:60rem}.fbk.warn{color:var(--warn)}
+.consent{max-width:52rem;text-align:left;display:grid;gap:12px}
+.form{display:grid;gap:18px;max-width:52rem;text-align:left;width:100%}
+.item{display:grid;gap:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px 16px}.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+input[type=number],textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.warn{color:var(--warn);font-weight:700}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);color:#fff;display:grid;place-items:center;z-index:10;text-align:center;padding:24px}
+.overlay .btn{background:#fff;color:#000;border-color:#fff}
+@media (max-width:900px){body{overflow:auto}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<script src="texts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

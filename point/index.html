@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building Views Study</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Full-screen task. Two photos fill the top ~60% side by side; the answer strip (map, one question, one button)
+   fills the rest. Message screens are centred. Colours: Photo 1 blue, Photo 2 orange, right answer green. */
+:root{
+  --bg:#f2f4f3; --fg:#17201d; --muted:#56625e; --line:#cdd4d1; --ground:#e7ecea; --card:#ffffff;
+  --p1:#1e63d6; --p2:#e07a10; --ok:#1f8a4c; --bldg:#4a5552; --cone1:rgba(30,99,214,.16); --cone2:rgba(224,122,16,.2); --coneok:rgba(31,138,76,.22);
+  --sans:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#111614; --fg:#e8edeb; --muted:#9eaba6; --line:#33403b; --ground:#1d2523; --card:#19201e;
+  --p1:#5b93f0; --p2:#f29a3c; --ok:#4cc27e; --bldg:#b7c2be; --cone1:rgba(91,147,240,.22); --cone2:rgba(242,154,60,.24); --coneok:rgba(76,194,126,.24); color-scheme:dark}}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:clamp(15px,1.15vw,20px);line-height:1.45;display:flex;flex-direction:column;overflow:hidden}
+#app{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px max(16px,env(safe-area-inset-left,0px))}
+.msg{margin:auto;max-width:46rem;display:grid;gap:16px;justify-items:center;text-align:center;padding-block:16px}
+.msg.left{text-align:left;justify-items:start}
+.scroll{overflow:auto;max-height:100%}
+h1{font-size:1.6em;margin:0;text-wrap:balance}
+p{margin:0}
+.steps{display:grid;gap:12px;text-align:left;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:grid;grid-template-columns:2.1em 1fr;gap:12px;align-items:start;font-size:1.08em;counter-increment:s}
+.steps li::before{content:counter(s);width:1.8em;height:1.8em;border-radius:50%;display:grid;place-items:center;background:var(--fg);color:var(--bg);font-weight:700}
+.note{color:var(--muted);max-width:42rem}
+.btn{font:inherit;font-weight:700;font-size:1.02em;border-radius:10px;padding:.65em 1.5em;border:2px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--fg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button:focus-visible,svg:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--p1);outline-offset:3px}
+.trial{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,62fr) minmax(0,38fr);gap:12px}
+.pair{min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+.photo{position:relative;justify-self:center;height:100%;max-width:100%;aspect-ratio:16/9;border:5px solid var(--p1);border-radius:6px;overflow:hidden;background:#000}
+.photo.p2{border-color:var(--p2)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
+.photo.clickable{cursor:crosshair}
+.photo .ol{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.tag{position:absolute;top:8px;left:8px;font-weight:700;color:#fff;background:var(--p1);padding:2px 12px;border-radius:4px}
+.p2 .tag{background:var(--p2)}
+.mark{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000;pointer-events:none}
+.mark.m1{background:rgba(30,99,214,.45)} .mark.m2{background:rgba(224,122,16,.45)}
+.answer{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:24px;align-items:center}
+.answer .stage{display:contents}
+.answer.hide .stage{display:none}
+.prompt{grid-column:1/-1;justify-self:center;text-align:center}
+.answer .side{display:grid;gap:12px;align-content:center}
+.answer .left{justify-items:end;text-align:right}
+.answer .right{justify-items:start;text-align:left}
+.q{font-size:1.3em;font-weight:700;margin:0;text-wrap:balance}
+.c1{color:var(--p1)} .c2{color:var(--p2)}
+.mapwrap{height:100%;min-height:0;aspect-ratio:520/440}
+svg.tri{height:100%;width:100%;touch-action:none;user-select:none;cursor:pointer;display:block}
+.tri text{font-family:var(--sans);font-size:16px}
+.key{display:grid;gap:6px;color:var(--muted);font-size:.95em}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+.conf{display:flex;flex-wrap:wrap;gap:8px}
+.conf button{font:inherit;padding:.55em .9em;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.conf button:hover{border-color:var(--fg)}
+.big{font:700 1.4em var(--mono)}
+.hit{font-weight:700;margin:0} .hit.no{color:var(--p2)} .hit.yes{color:var(--ok)}
+.progress{position:fixed;right:14px;bottom:8px;font-size:.8em;color:var(--muted)}
+.consent{max-width:52rem;text-align:left;display:grid;gap:12px;white-space:pre-line}
+.form{display:grid;gap:18px;max-width:52rem;text-align:left;width:100%}
+.item{display:grid;gap:6px}
+.lik{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:30rem}
+.lik label{display:grid;justify-items:center;gap:2px;font-size:.9em;cursor:pointer}
+.ends{display:flex;justify-content:space-between;max-width:30rem;font-size:.8em;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:6px 16px}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+input[type=number],input[type=text],textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.warn{color:var(--p2);font-weight:700}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);color:#fff;display:grid;place-items:center;z-index:10;text-align:center;padding:24px}
+.overlay .msg{color:#fff}
+.overlay .btn{background:#fff;color:#000;border-color:#fff}
+@media (max-width:900px){body{overflow:auto}.trial{grid-template-rows:auto auto}.pair{grid-template-columns:1fr}.photo{height:auto;width:100%}
+  .answer{grid-template-columns:1fr}.answer .left,.answer .right{justify-items:center;text-align:center}.mapwrap{height:auto;width:min(100%,420px);justify-self:center}}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<script src="texts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
