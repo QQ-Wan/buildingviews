@@ -138,7 +138,7 @@ function instructions(){
   screenMsg(`<h1>How it works</h1>
     <ol class="steps">
       <li><span>You see two photos of <b>the same building</b>, taken from two different places.</span></li>
-      <li><span>A small map appears. It shows the building from above. You are standing at <b class="c1">Photo 1</b>, at the bottom, looking up at the building.</span></li>
+      <li><span>A small map appears. It is a view from straight above, like a street map: the square in the middle is the building, and the dashed circle runs around it. You are standing where <b class="c1">Photo 1</b> was taken, the blue dot at the bottom, facing the building.</span></li>
       <li><span>Click on the circle to show where <b class="c2">Photo 2</b> was taken. Left and right are the same as in Photo 1.</span></li>
       <li><span>Say whether the building showed you where Photo 2 was taken. Then click <b>that one building</b>: once in Photo 1, then once in Photo 2.</span></li>
     </ol>
@@ -147,7 +147,7 @@ function instructions(){
 }
 
 // ---------- the answer map ----------
-const W = 520, H = 440, C = {x: 260, y: 205}, R = 150;
+const W = 640, H = 440, C = {x: 320, y: 205}, R = 150;   // wide enough for labels beside the dots
 const pos = deg => { const a = deg * Math.PI / 180; return {x: C.x - R * Math.sin(a), y: C.y + R * Math.cos(a)}; };
 function cone(p, color){
   const ang = Math.atan2(C.x - p.x, -(C.y - p.y)), h = 24 * Math.PI / 180, L = 64;
@@ -189,10 +189,10 @@ function runTrial(t, phase, done){
   let ans = null, dragging = false;
   app.innerHTML = `<div class="trial">${photosHTML(t, cl, false, false)}
     <div class="answer hide" id="answer"><div class="prompt" id="prompt"></div>
-      <div class="stage"><div class="side left"><p class="q">Where was <span class="c2">Photo 2</span> taken?</p><p class="note">Click on the circle. Drag to adjust.</p></div>
-        <div class="mapwrap" id="mapbox">${mapSVG(null, null, true)}</div>
-        <div class="side right" id="act"><div class="key"><span><i class="dot" style="background:var(--p1)"></i>You, at Photo 1</span><span><i class="dot" style="background:var(--p2)"></i>Photo 2 (your answer)</span></div>
-          <button class="btn" id="ok" disabled type="button">Confirm</button></div></div></div></div>
+      <div class="stage"><div class="mapcol"><p class="mapcap">Map seen from above. The square is the building.</p><div class="mapwrap" id="mapbox">${mapSVG(null, null, true)}</div></div>
+        <div class="panel" id="act"><p class="q">Where was <span class="c2">Photo 2</span> taken?</p><p class="note">Click on the dashed circle around the building. Drag to adjust.</p>
+          <div class="key"><span><i class="dot" style="background:var(--p1)"></i>Photo 1: where you stand</span><span><i class="dot" style="background:var(--p2)"></i>Photo 2: your answer</span></div>
+          <div><button class="btn" id="ok" disabled type="button">Confirm</button></div></div></div></div></div>
     ${phase === "main" ? `<div class="progress">${t.n} of ${LIST.n_trials}</div>` : ""}`;
   const answer = document.getElementById("answer");
   timers.push(setTimeout(() => { answer.classList.remove("hide"); rec.rt_map_open = Math.round(now() - t0); bindMap(); }, MAP_DELAY));
@@ -210,7 +210,7 @@ function runTrial(t, phase, done){
     ok.onclick = () => { window.onpointermove = null; rec.rt_confirm = Math.round(now() - t0); question(); };
   }
   function question(){
-    document.getElementById("act").innerHTML = `<p class="q" style="font-size:1.1em">Did the building itself show you where <span class="c2">Photo 2</span> was taken?</p>
+    document.getElementById("act").innerHTML = `<p class="q">Did the building itself show you where <span class="c2">Photo 2</span> was taken?</p>
       <div class="conf">${["No, I guessed", "A little", "Fairly well", "Clearly"].map((s, i) => `<button type="button" data-c="${i + 1}">${s}</button>`).join("")}</div>`;
     app.querySelectorAll(".conf button").forEach(b => b.onclick = () => { rec.building_showed = +b.dataset.c; rec.rt_question = Math.round(now() - t0); clicks(); });
   }
@@ -262,10 +262,10 @@ function practiceNext(){
     const tip = err !== null && err > 120 ? `<p class="note"><b>Tip:</b> you chose the opposite side. Photo 2's camera stood at the green spot, looking across the building. Things you see <i>behind</i> the building in Photo 2 are on the far side from that camera.</p>` : "";
     const found = rec.hit1 && rec.hit2 ? `<p class="hit yes">You found the building in both photos.</p>`
       : `<p class="hit no">The shared building is outlined in yellow. Your click ${!rec.hit1 && !rec.hit2 ? "in both photos was" : !rec.hit1 ? "in Photo 1 was" : "in Photo 2 was"} on something else.</p>`;
-    app.innerHTML = `<div class="trial">${photosHTML(t, cl, true, false)}
-      <div class="answer"><div class="side left">${found}<p class="q">${verdict}${err !== null ? ` &nbsp;<span class="big">${Math.round(err)}°</span> off` : ""}</p>${tip}</div>
-        <div class="mapwrap">${mapSVG(rec.answer_deg, t.true_deg)}</div>
-        <div class="side right"><div class="key"><span><i class="dot" style="background:var(--ok)"></i>Right answer</span><span><i class="dot" style="background:var(--p2)"></i>Your answer</span></div>
+    app.innerHTML = `<div class="trial fbk">${photosHTML(t, cl, true, false)}
+      <div class="answer"><div class="mapcol"><p class="mapcap">Map seen from above. The square is the building.</p><div class="mapwrap">${mapSVG(rec.answer_deg, t.true_deg)}</div></div>
+        <div class="panel"><p class="q">${verdict}${err !== null ? ` &nbsp;<span class="big">${Math.round(err)}°</span> off` : ""}</p>${found}${tip}
+          <div class="key"><span><i class="dot" style="background:var(--ok)"></i>Right answer</span><span><i class="dot" style="background:var(--p2)"></i>Your answer</span></div>
           <p class="note">${canStart ? "You can start the task now, or keep practising." : `To start, get ${GATE_GOOD} answers within ${GATE_DEG}° (you have ${nGood}).`}</p>
           <div class="row" style="justify-content:flex-start"><button class="btn" id="again" type="button">Practise again</button><button class="btn ghost" id="ready" type="button" ${canStart ? "" : "disabled"}>Start the task</button></div></div></div></div>`;
     document.getElementById("again").onclick = practiceNext;

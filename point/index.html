@@ -35,7 +35,7 @@ p{margin:0}
 .btn.ghost{background:transparent;color:var(--fg)}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 button:focus-visible,svg:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--p1);outline-offset:3px}
-.trial{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,62fr) minmax(0,38fr);gap:12px}
+.trial{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,58fr) minmax(250px,42fr);gap:12px}
 .pair{min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
 .photo{position:relative;justify-self:center;height:100%;max-width:100%;aspect-ratio:16/9;border:5px solid var(--p1);border-radius:6px;overflow:hidden;background:#000}
 .photo.p2{border-color:var(--p2)}
@@ -46,18 +46,20 @@ button:focus-visible,svg:focus-visible,input:focus-visible,select:focus-visible{
 .p2 .tag{background:var(--p2)}
 .mark{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000;pointer-events:none}
 .mark.m1{background:rgba(30,99,214,.45)} .mark.m2{background:rgba(224,122,16,.45)}
-.answer{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:24px;align-items:center}
+/* answer strip: the map on the left, one text column on the right; the column has its own width, so text never runs over the map */
+.answer{min-height:0;display:grid;grid-template-columns:auto minmax(16rem,30rem);justify-content:center;gap:32px;align-items:stretch}
+.trial.fbk{grid-template-rows:minmax(0,50fr) minmax(300px,50fr)}
+.mapcol{height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;gap:4px}
+.mapcap{margin:0;font-size:.85em;color:var(--muted)}
+.panel{display:grid;gap:12px;align-content:safe center;justify-items:start;text-align:left;min-width:0;min-height:0;overflow:auto}
 .answer .stage{display:contents}
 .answer.hide .stage{display:none}
 .prompt{grid-column:1/-1;justify-self:center;text-align:center}
-.answer .side{display:grid;gap:12px;align-content:center}
-.answer .left{justify-items:end;text-align:right}
-.answer .right{justify-items:start;text-align:left}
 .q{font-size:1.3em;font-weight:700;margin:0;text-wrap:balance}
 .c1{color:var(--p1)} .c2{color:var(--p2)}
-.mapwrap{height:100%;min-height:0;aspect-ratio:520/440}
+.mapwrap{height:100%;min-height:200px;aspect-ratio:640/440}
 svg.tri{height:100%;width:100%;touch-action:none;user-select:none;cursor:pointer;display:block}
-.tri text{font-family:var(--sans);font-size:16px}
+.tri text{font-family:var(--sans);font-size:21px}
 .key{display:grid;gap:6px;color:var(--muted);font-size:.95em}
 .key span{display:inline-flex;align-items:center;gap:8px}
 .dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
@@ -81,7 +83,7 @@ input[type=number],input[type=text],textarea{font:inherit;padding:6px 8px;border
 .overlay .msg{color:#fff}
 .overlay .btn{background:#fff;color:#000;border-color:#fff}
 @media (max-width:900px){body{overflow:auto}.trial{grid-template-rows:auto auto}.pair{grid-template-columns:1fr}.photo{height:auto;width:100%}
-  .answer{grid-template-columns:1fr}.answer .left,.answer .right{justify-items:center;text-align:center}.mapwrap{height:auto;width:min(100%,420px);justify-self:center}}
+  .answer{grid-template-columns:1fr}.panel{justify-items:center;text-align:center}.mapwrap{height:auto;width:min(100%,420px);justify-self:center}}
 </style>
 </head>
 <body>
