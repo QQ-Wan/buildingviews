@@ -1,7 +1,7 @@
 // Pointing task (ONLINE_STUDY_BUILD_PLAN.md step 2). Built from prototype v8 (user decisions 2026-11-28):
 // photos -> answer map after 3 s -> "Did the building itself show you where Photo 2 was taken?" -> click the
 // building in Photo 1, then Photo 2. Practice on the practice towers with feedback and a soft gate; then one list
-// (55-56 pairs + 4 catch trials) with a break every 15 trials; then the questionnaire.
+// (57-58 pairs + 4 catch trials); data saved quietly every 15 trials (no break screens); then the questionnaire.
 //
 // Link parameters: Prolific  ?PROLIFIC_PID=..&STUDY_ID=..&SESSION_ID=..   SONA  ?sona=<id>
 // Test links: &test=1 (never counted by the rotation; with &list=L007 a given list), &server=<url> (stand-in receiver).
@@ -13,7 +13,7 @@ const TEST = Q.get("test") === "1";
 const SERVER = Q.get("server") || CFG.receiver;
 const OFFLINE = SERVER.indexOf("PASTE") >= 0;           // no receiver yet: test links only, nothing is sent
 const SESSION = (Q.get("SESSION_ID") || "") + (Q.get("SESSION_ID") ? "" : "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
-const BREAK_EVERY = 15, GATE_GOOD = 2, GATE_DEG = 45, GATE_MAX = 8, MAP_DELAY = 3000;
+const SAVE_EVERY = 15, GATE_GOOD = 2, GATE_DEG = 45, GATE_MAX = 8, MAP_DELAY = 3000;
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const nl = s => s.replace(/\n/g, "<br>");
@@ -272,7 +272,7 @@ function practiceNext(){
     document.getElementById("again").focus();
     document.getElementById("ready").onclick = () => {
       ev("practice_done", {n: nPrac, good: nGood}); sendQuiet("partial");
-      screenMsg(`<h1>The task starts now</h1><p class="note">It works the same way, but without the right answer afterwards. Each building appears only once. There is a short break every ${BREAK_EVERY} pairs.</p>`,
+      screenMsg(`<h1>The task starts now</h1><p class="note">It works the same way, but without the right answer afterwards. Each building appears only once.</p>`,
         [{label: "Start", go: () => mainNext(0)}]);
     };
   });
@@ -281,11 +281,9 @@ function practiceNext(){
 // ---------- main trials ----------
 function mainNext(i){
   if (i >= LIST.trials.length){ inTask = false; ev("trials_done"); sendQuiet("partial"); questionnaire(); return; }
-  if (i > 0 && i % BREAK_EVERY === 0 && !mainNext.br?.[i]){
+  if (i > 0 && i % SAVE_EVERY === 0 && !mainNext.br?.[i]){
     (mainNext.br = mainNext.br || {})[i] = true; sendQuiet("partial");
-    screenMsg(`<h1>Short break</h1><p>You have done ${i} of ${LIST.trials.length} pairs. Take a moment, then continue.</p>`, [{label: "Continue", go: () => mainNext(i)}]);
-    return;
-  }
+  }   // user 2026-11-29: no break screens; the data are still saved quietly every SAVE_EVERY trials
   const t = LIST.trials[i];
   const nx = LIST.trials[i + 1]; if (nx) preload([nx.p1, nx.p2]);
   runTrial(t, "main", rec => { D.trials.push(rec); mainNext(i + 1); });

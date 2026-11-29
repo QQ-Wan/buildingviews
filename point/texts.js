@@ -29,7 +29,7 @@ const T = {
           : `Taking part is voluntary. You can stop at any time by closing the page.`),
     `<b>What happens if I take part?</b>\n` +
     `- A short practice shows you how to answer, with the right answer after each practice pair. You can practise as often as you like.\n` +
-    `- You then see about 60 pairs of photos. For each pair you show on a map where the second photo was taken, say how much the building helped, and click the building in both photos. There are short breaks.\n` +
+    `- You then see about 60 pairs of photos. For each pair you show on a map where the second photo was taken, say how much the building helped, and click the building in both photos.\n` +
     `- At the end you answer a short questionnaire about your sense of direction and a few questions about yourself (age, gender, dominant hand, and the device you used).\n\n` +
     (sona ? `Once you start, please finish the study in one go. If you close or reload the page, you cannot come back to it. To stop early, press Q.`
           : `Once you start, the study cannot be restarted. If you close or reload the page, you will not be able to come back to it.`),

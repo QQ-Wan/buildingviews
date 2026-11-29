@@ -1,6 +1,6 @@
 // Rating task (ONLINE_STUDY_BUILD_PLAN.md step 4; user 2026-11-28: one assigned question per rater, pairwise
 // comparison). Built from the rater prototype v2: definition with an example pair, 3 practice pairs with feedback,
-// a check pair (explanation again if missed), then about 250 comparisons with 8 attention checks and a break every 65.
+// a check pair (explanation again if missed), then about 250 comparisons with 8 attention checks, data saved quietly every 65 (no break screens).
 //
 // Link parameters as in the pointing task (Prolific / ?sona=<id>; &test=1, &list=salience_001, &server=<url>).
 "use strict";
@@ -11,7 +11,7 @@ const TEST = Q.get("test") === "1";
 const SERVER = Q.get("server") || CFG.receiver;
 const OFFLINE = SERVER.indexOf("PASTE") >= 0;
 const SESSION = Q.get("SESSION_ID") || ("s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
-const BREAK_EVERY = 65;
+const SAVE_EVERY = 65;
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const nl = s => s.replace(/\n/g, "<br>");
@@ -145,7 +145,7 @@ function practice(i){
       : (right ? "Yes. Most people pick this one." : "Most people pick the other photo, marked in green. " + QD.exA + ".");
     showFeedback(right, msg, () => {
       if (!isCheck) practice(i + 1);
-      else if (right) screenMsg(`<h1>Now the real pairs</h1><p>There is no feedback from here on, and no right or wrong answer: we want your impression. If the two look about equal, pick the one that is even slightly more. Use the mouse or the arrow keys ← →. There is a short break every ${BREAK_EVERY} pairs.</p>`, [{label: "Start", go: () => main(0)}]);
+      else if (right) screenMsg(`<h1>Now the real pairs</h1><p>There is no feedback from here on, and no right or wrong answer: we want your impression. If the two look about equal, pick the one that is even slightly more. Use the mouse or the arrow keys ← →.</p>`, [{label: "Start", go: () => main(0)}]);
       else practice(3);
     }, isCheck && !right ? "Try again" : "Next");
   }, true);
@@ -176,11 +176,9 @@ function compare(t, label, done, feedback){
 function main(i){
   const T_ = LIST.trials;
   if (i >= T_.length){ inTask = false; ev("trials_done"); sendQuiet("partial"); about(); return; }
-  if (i > 0 && i % BREAK_EVERY === 0 && !(main.br || {})[i]){
+  if (i > 0 && i % SAVE_EVERY === 0 && !(main.br || {})[i]){
     (main.br = main.br || {})[i] = true; sendQuiet("partial");
-    screenMsg(`<h1>Short break</h1><p>You have done ${i} of ${T_.length} pairs. Take a moment, then continue.</p>`, [{label: "Continue", go: () => main(i)}]);
-    return;
-  }
+  }   // user 2026-11-29: no break screens; the data are still saved quietly every SAVE_EVERY comparisons
   const nx = T_[i + 1]; if (nx) preload([nx.a, nx.b]);
   compare(T_[i], `Pair ${i + 1} of ${T_.length}`, rec => { rec.n = i + 1; D.trials.push(rec); setTimeout(() => main(i + 1), 150); }, false);
 }

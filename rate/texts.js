@@ -33,7 +33,7 @@ const T = {
     `<b>What happens if I take part?</b>\n` +
     `- You first read a short explanation of your question with example photos, and try a few practice pairs with feedback.
 ` +
-    `- You then compare about ${CFG.pairs} pairs of photos, with short breaks. Most pairs take a few seconds.
+    `- You then compare about ${CFG.pairs} pairs of photos. Most pairs take a few seconds.
 ` +
     `- At the end you answer a few questions about yourself (age, gender, and the device you used).
 
