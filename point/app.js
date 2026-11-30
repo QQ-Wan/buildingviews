@@ -310,15 +310,17 @@ function about(){
     : `<div class="opts">${q.opts.map(o => `<label><input type="radio" name="a_${q.id}" value="${esc(o)}">${esc(o)}</label>`).join("")}</div>`}</div>`).join("")}</div>
     <p class="warn" id="miss" hidden>Please answer every question on this page.</p><button class="btn" id="nx" type="button">Finish</button></div></div>`;
   document.getElementById("nx").onclick = () => {
-    const out = {}; let miss = false;
+    const out = {}; let miss = false, badAge = false;
     for (const q of T.about){
       let v = null;
       if (q.type === "number" || q.type === "text"){ v = document.getElementById("a_" + q.id).value.trim(); if (q.type === "number") v = v === "" ? null : +v; }
       else { const r = app.querySelector(`input[name=a_${q.id}]:checked`); v = r ? r.value : null; }
       if (!q.optional && (v === null || v === "")) miss = true;
+      else if (q.type === "number" && v !== null && (!Number.isInteger(v) || v < 18 || v > 99)) badAge = true;   // e.g. a birth year typed as the age
       out[q.id] = v;
     }
-    if (miss){ document.getElementById("miss").hidden = false; return; }
+    const mEl = document.getElementById("miss");
+    if (miss || badAge){ mEl.textContent = miss ? "Please answer every question on this page." : "Please enter your age in years, as a whole number from 18 to 99."; mEl.hidden = false; return; }
     D.about = out; finishAll();
   };
 }
