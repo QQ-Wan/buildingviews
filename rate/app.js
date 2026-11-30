@@ -1,6 +1,6 @@
 // Rating task (ONLINE_STUDY_BUILD_PLAN.md step 4; user 2026-11-28: one assigned question per rater, pairwise
 // comparison). Built from the rater prototype v2: definition with an example pair, 3 practice pairs with feedback,
-// a check pair (explanation again if missed), then about 250 comparisons with 8 attention checks, data saved quietly every 65 (no break screens).
+// a check pair (explanation again if missed), then about 250 (first 16 lists) or 354-367 comparisons (lists _101 on, 2026-11-30) with 8 or 12 attention checks, data saved quietly every 65 (no break screens).
 //
 // Link parameters as in the pointing task (Prolific / ?sona=<id>; &test=1, &list=salience_001, &server=<url>).
 "use strict";

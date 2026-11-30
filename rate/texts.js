@@ -9,7 +9,7 @@ const CFG = {
   sonaFull: "0.5 SONA credits",                      // user 2026-11-28: 0.5 credit per 30 minutes
   consentVersion: "28 November 2026",                  // consent approved by the user 2026-11-28; SONA: no partial credit (user, same day)
   minutes: 30,
-  pairs: 250,
+  pairs: 360,                                       // 2026-11-30: longer lists (354-367 comparisons + 12 checks)
 };
 
 const T = {
