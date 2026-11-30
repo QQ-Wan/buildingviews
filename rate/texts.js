@@ -9,7 +9,7 @@ const CFG = {
   sonaFull: "0.5 SONA credits",                      // user 2026-11-28: 0.5 credit per 30 minutes
   consentVersion: "28 November 2026",                  // consent approved by the user 2026-11-28; SONA: no partial credit (user, same day)
   minutes: 30,
-  pairs: 360,                                       // 2026-11-30: longer lists (354-367 comparisons + 12 checks)
+  pairs: 360,                                       // not shown (user 2026-11-30: participants are told the time, not a count); lists _101 on hold 354-367 + 12 checks
 };
 
 const T = {
@@ -33,7 +33,7 @@ const T = {
     `<b>What happens if I take part?</b>\n` +
     `- You first read a short explanation of your question with example photos, and try a few practice pairs with feedback.
 ` +
-    `- You then compare about ${CFG.pairs} pairs of photos. Most pairs take a few seconds.
+    `- You then compare pairs of photos, one pair at a time. Most pairs take a few seconds.
 ` +
     `- At the end you answer a few questions about yourself (age, gender, and the device you used).
 
